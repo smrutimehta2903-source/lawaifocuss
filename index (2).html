@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LexFocus — Lawyer Tracker & Focus</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LexFocus">
+<style>
+:root{--bg:#0b1020;--panel:#121a2e;--panel2:#18223a;--text:#edf2ff;--muted:#9eabc7;--accent:#7c9cff;--ok:#48d597;--warn:#ffcc66;--danger:#ff6b7a;--line:#293652}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(135deg,#090d18,#111a30);color:var(--text)}
+button,input,select,textarea{font:inherit} button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#081021;font-weight:700}
+button.secondary{background:#24314e;color:var(--text)} button.danger{background:var(--danger);color:#1a0710} button.ghost{background:transparent;color:var(--accent);padding:6px 8px;font-weight:600}
+button.small{padding:6px 10px;font-size:13px;border-radius:8px}
+.container{max-width:1180px;margin:auto;padding:24px}.hidden{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap}.brand{font-size:25px;font-weight:900}.brand span{color:var(--accent)}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.grid3{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:rgba(18,26,46,.94);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 35px #0004}
+h1,h2,h3{margin-top:0}.muted{color:var(--muted)} .small{font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,select,textarea{width:100%;background:#0d1527;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px}textarea{resize:vertical;min-height:60px}
+.field{margin:10px 0}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--panel2);padding:13px;border-radius:12px}.stat b{font-size:23px}
+.task,.listrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}.task:last-child,.listrow:last-child{border:0}
+.tag{display:inline-block;padding:4px 8px;border-radius:999px;background:#263557;color:#b9c8ef;font-size:12px}
+.tag.locked{background:#3a2a17;color:var(--warn)}.tag.overdue{background:#3a1720;color:var(--danger)}.tag.done{background:#11382d;color:var(--ok)}.tag.warn{background:#3a2f12;color:var(--warn)}
+.progress{height:9px;background:#25304a;border-radius:99px;overflow:hidden}.progress>div{height:100%;background:var(--accent);transition:width .3s}
+.checklist label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px}.checklist input[type=checkbox]{width:auto}
+#focusOverlay{position:fixed;inset:0;background:#050812;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}.focusCard{max-width:620px}.timer{font-size:76px;font-weight:900;letter-spacing:2px;margin:18px 0}
+#focusFloat{position:fixed;right:18px;bottom:18px;z-index:55;background:#18233b;border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:0 15px 40px #0008;text-align:center}
+#focusFloat .timer{font-size:28px;margin:4px 0}
+.toast{position:fixed;right:18px;bottom:18px;max-width:360px;background:#18233b;border:1px solid #415276;padding:15px;border-radius:12px;box-shadow:0 15px 40px #0008;z-index:80}
+#installBanner{position:fixed;left:18px;bottom:18px;max-width:340px;background:#18233b;border:1px solid var(--accent);padding:14px 16px;border-radius:12px;box-shadow:0 15px 40px #0008;z-index:70}
+#installBanner .row{justify-content:space-between}
+.modal{position:fixed;inset:0;background:#0009;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}.modal>div{max-width:680px;width:100%;max-height:90vh;overflow:auto}
+.quiz-q{font-size:20px;line-height:1.45}.option{display:block;width:100%;text-align:left;background:#17223a;color:var(--text);border:1px solid var(--line);margin:9px 0}.option.correct{border-color:var(--ok);background:#11382d}.option.wrong{border-color:var(--danger);background:#3a1720}
+.sectionCard{background:#0d1527;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.sectionCard b{color:var(--accent)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px} nav button{background:#17223a;color:var(--text)} nav button.active{background:var(--accent);color:#081021}
+.authSwitch{margin-top:14px;font-size:13px}
+@media(max-width:850px){.grid,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div id="signup" class="container" style="max-width:620px;padding-top:8vh">
+  <div class="panel">
+    <div class="brand">Lex<span>Focus</span></div>
+    <p class="muted">Case tracking, lawyer schedule, study accountability and AI-free focus mode.</p>
+    <h2>Create your account</h2>
+    <div class="field"><label>Name</label><input id="su_name" placeholder="Adv. Your Name"></div>
+    <div class="field"><label>Email</label><input id="su_email" type="email" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label><input id="su_password" type="password" placeholder="At least 6 characters"></div>
+    <div class="field"><label>Practice / jurisdiction</label><select id="su_jurisdiction"><option>India</option><option>Other / custom</option></select></div>
+    <button onclick="createAccount()">Create account & continue</button>
+    <p class="small muted" style="margin-top:14px">Prototype note: account data (including this password) is stored only in this browser, unencrypted. Add a real backend/auth service before production use.</p>
+  </div>
+</div>
+
+<div id="login" class="container hidden" style="max-width:620px;padding-top:8vh">
+  <div class="panel">
+    <div class="brand">Lex<span>Focus</span></div>
+    <h2>Welcome back</h2>
+    <p class="muted small" id="loginWho"></p>
+    <div class="field"><label>Email</label><input id="li_email" type="email" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label><input id="li_password" type="password" placeholder="••••••••"></div>
+    <button onclick="login()">Log in</button>
+    <p class="authSwitch muted">Not you? <button class="ghost" onclick="resetData()">Reset prototype data</button></p>
+  </div>
+</div>
+
+<div id="app" class="container hidden">
+<header>
+  <div><div class="brand">Lex<span>Focus</span></div><div class="muted small">Case tracking & procedural accountability</div></div>
+  <div class="row"><span id="userName" class="tag"></span><button id="installBtn" class="secondary hidden" onclick="installApp()">Install app</button><button class="secondary" onclick="toggleFocus()">Focus mode</button><button class="ghost" onclick="logout()">Sign out</button></div>
+</header>
+<nav>
+  <button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Dashboard</button>
+  <button data-tab="cases" onclick="showTab('cases',this)">Cases</button>
+  <button data-tab="subjects" onclick="showTab('subjects',this)">Subjects & Acts</button>
+  <button data-tab="tasks" onclick="showTab('tasks',this)">Tasks</button>
+  <button data-tab="quiz" onclick="showTab('quiz',this)">Question Series</button>
+  <button data-tab="time" onclick="showTab('time',this)">Time & Attendance</button>
+  <button data-tab="settings" onclick="showTab('settings',this)">Settings</button>
+</nav>
+
+<section id="dashboard" class="tab">
+  <div class="grid">
+    <div class="panel">
+      <h2>Today</h2>
+      <div class="stats">
+        <div class="stat"><div class="muted small">Open tasks</div><b id="openCount">0</b></div>
+        <div class="stat"><div class="muted small">Due today</div><b id="dueCount">0</b></div>
+        <div class="stat"><div class="muted small">Quiz streak</div><b id="streak">0</b></div>
+      </div>
+      <h3 style="margin-top:20px">Upcoming hearings & deadlines</h3>
+      <div id="upcoming"></div>
+    </div>
+    <div class="panel">
+      <h2>Focus & accountability</h2>
+      <p class="muted">Focus mode runs a 25-minute session. With AI-restriction on, it covers the screen and treats AI tools as off-limits for the session — a concept only, not a real block (see Settings).</p>
+      <div class="progress"><div id="focusBar" style="width:0%"></div></div>
+      <p id="focusStatus" class="small muted">No active focus session.</p>
+      <button onclick="toggleFocus()">Start focus mode</button>
+      <button class="secondary" onclick="requestNotifications()">Enable reminders</button>
+      <h3 style="margin-top:20px">Today at a glance</h3>
+      <div class="stats">
+        <div class="stat"><div class="muted small">Logged today</div><b id="timeTodayStat">0h</b></div>
+        <div class="stat"><div class="muted small">Chamber status</div><b id="chamberTodayStat">—</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases" class="tab hidden">
+  <div class="grid">
+    <div class="panel"><h2>Case / matter tracker</h2><p class="muted small">Parties, court, stage and next hearing for each matter you're tracking.</p><div id="caseList"></div></div>
+    <div class="panel"><h2>Add a case</h2>
+      <div class="field"><label>Case title</label><input id="c_title" placeholder="e.g. Sharma vs. Sharma — partition suit"></div>
+      <div class="field"><label>Parties</label><input id="c_parties" placeholder="Plaintiff vs. Defendant"></div>
+      <div class="field"><label>Court</label><input id="c_court" placeholder="e.g. District Court, Pune"></div>
+      <div class="field"><label>Case / diary number</label><input id="c_number" placeholder="Optional"></div>
+      <div class="field"><label>Stage</label><select id="c_stage"><option>Pre-filing</option><option>Filing</option><option>Written Statement / Reply</option><option>Evidence</option><option>Arguments</option><option>Judgment/Order</option><option>Execution</option></select></div>
+      <div class="field"><label>Next hearing</label><input id="c_hearing" type="datetime-local"></div>
+      <div class="field"><label>Notes</label><textarea id="c_notes" placeholder="Optional"></textarea></div>
+      <button onclick="addCase()">Add case</button>
+    </div>
+  </div>
+</section>
+
+<section id="subjects" class="tab hidden">
+  <div class="grid">
+    <div class="panel"><h2>Subjects & Bare Acts</h2><p class="muted small">Seeded with major Indian civil, criminal, procedural and substantive-law areas. Acts marked "Sections" have a curated set of landmark, verified sections with plain-language explanations — this is <b>not</b> the full text of the Act, and not every Act in the seed list has a section breakdown yet. For production or exam-critical use, cross-check against a maintained legal database (India Code, SCC Online, Manupatra) so amendments, repeals and commencement dates stay current.</p><div id="subjectsList"></div></div>
+    <div class="panel"><h2>Add a subject</h2><div class="field"><label>Subject / Act</label><input id="newSubject" placeholder="e.g. Evidence Law"></div><div class="field"><label>Category</label><select id="newCategory"><option>Civil Procedure</option><option>Civil Substantive</option><option>Criminal Procedure</option><option>Criminal Substantive</option><option>Constitutional</option><option>Commercial</option><option>Other</option></select></div><button onclick="addSubject()">Add subject</button></div>
+  </div>
+</section>
+
+<section id="tasks" class="tab hidden">
+  <div class="grid">
+    <div class="panel"><h2>Task list</h2><div id="taskList"></div></div>
+    <div class="panel"><h2>Add task</h2>
+      <div class="field"><label>Task</label><input id="taskTitle" placeholder="Draft written statement"></div>
+      <div class="field"><label>Related case (optional)</label><select id="taskCase"><option value="">— General —</option></select></div>
+      <div class="field"><label>Subject</label><select id="taskSubject"></select></div>
+      <div class="field"><label>Due</label><input id="taskDue" type="datetime-local"></div>
+      <div class="field"><label>Reminder (minutes before)</label><input id="taskReminder" type="number" value="30"></div>
+      <div class="field"><label>Repeats</label><select id="taskRepeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></div>
+      <button onclick="addTask()">Add task</button>
+    </div>
+  </div>
+</section>
+
+<section id="quiz" class="tab hidden">
+  <div class="panel"><h2>Mandatory Question Series</h2><p class="muted">A task can be marked complete only after its required questions — matched to that task's subject area — are answered correctly. Open a task from the Tasks tab or Dashboard to begin.</p><div id="quizArea"></div></div>
+</section>
+
+<section id="time" class="tab hidden">
+  <div class="grid3">
+    <div class="panel"><h2>Time tracking</h2><p class="muted small">Log minutes per case or task — for billing or internship-hour records.</p>
+      <div class="field"><label>Case (optional)</label><select id="t_case"><option value="">— General —</option></select></div>
+      <div class="field"><label>What did you work on</label><input id="t_desc" placeholder="e.g. Drafted rejoinder"></div>
+      <div class="row"><div class="field" style="flex:1"><label>Minutes</label><input id="t_minutes" type="number" value="30"></div><div class="field" style="flex:1"><label>Date</label><input id="t_date" type="date"></div></div>
+      <label class="row" style="margin:6px 0"><input id="t_billable" type="checkbox" style="width:auto" checked> <span class="small">Billable</span></label>
+      <button onclick="addTimeLog()">Log time</button>
+      <h3 style="margin-top:18px">This week: <span id="weekTotal" class="muted">0h 0m</span></h3>
+      <div id="timeList"></div>
+    </div>
+    <div class="panel"><h2>Chamber / daily log</h2><p class="muted small">Track chamber attendance day by day.</p>
+      <div class="field"><label>Date</label><input id="ch_date" type="date"></div>
+      <div class="row"><div class="field" style="flex:1"><label>Time in</label><input id="ch_in" type="time"></div><div class="field" style="flex:1"><label>Time out</label><input id="ch_out" type="time"></div></div>
+      <div class="field"><label>Notes</label><textarea id="ch_notes" placeholder="Optional"></textarea></div>
+      <button onclick="addChamberLog()">Log day</button>
+      <div id="chamberList" style="margin-top:14px"></div>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="tab hidden">
+  <div class="panel"><h2>Settings</h2>
+    <label class="row" style="justify-content:space-between;margin:14px 0"><span>Restrict AI while Focus Mode is active</span><input id="aiRestrict" type="checkbox" checked style="width:auto"></label>
+    <label class="row" style="justify-content:space-between;margin:14px 0"><span>Reminder popups</span><input id="reminders" type="checkbox" checked style="width:auto"></label>
+    <p class="small muted">For a production build, enforce AI restrictions server-side too; a browser-only switch cannot provide a real security boundary — it can only nudge behaviour within this prototype.</p>
+    <button class="secondary" onclick="logout()">Sign out</button>
+    <button class="danger" onclick="resetData()">Reset prototype data</button>
+  </div>
+</section>
+</div>
+
+<div id="focusOverlay" class="hidden">
+  <div class="focusCard">
+    <div class="tag">FOCUS MODE</div><h1 id="focusTitle">AI Restricted</h1>
+    <p class="muted" id="focusDesc">Your schedule and required questions remain available. AI features are treated as hidden/off-limits until this session ends.</p>
+    <div class="timer" id="timer">25:00</div>
+    <button onclick="endFocus()">End focus session</button>
+  </div>
+</div>
+<div id="focusFloat" class="hidden">
+  <div class="small muted">FOCUS · 25:00</div>
+  <div class="timer" id="timerFloat">25:00</div>
+  <button class="secondary" onclick="endFocus()">End</button>
+</div>
+
+<div id="quizModal" class="modal hidden"><div class="panel"><div class="row" style="justify-content:space-between"><h2 id="quizTitle">Required questions</h2><button class="secondary" onclick="closeQuiz()">Close</button></div><div id="quizBody"></div></div></div>
+<div id="actModal" class="modal hidden"><div class="panel"><div class="row" style="justify-content:space-between"><h2 id="actTitle">Act</h2><button class="secondary" onclick="closeAct()">Close</button></div><div id="actBody"></div></div></div>
+<div id="caseModal" class="modal hidden"><div class="panel"><div class="row" style="justify-content:space-between"><h2 id="caseModalTitle">Case</h2><button class="secondary" onclick="closeCase()">Close</button></div><div id="caseBody"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<div id="installBanner" class="hidden">
+  <div class="small" id="installBannerText">Install LexFocus on this device for one-tap access.</div>
+  <div class="row" style="margin-top:10px">
+    <button id="installBannerBtn" onclick="installApp()">Install</button>
+    <button class="ghost" onclick="dismissInstallBanner()">Not now</button>
+  </div>
+</div>
+
+<script>
+// ---- Seed data ----
+const seedSubjects=[
+["Civil Procedure","Code of Civil Procedure, 1908"],["Civil Procedure","Limitation Act, 1963"],
+["Civil Substantive","Indian Contract Act, 1872"],["Civil Substantive","Specific Relief Act, 1963"],["Civil Substantive","Transfer of Property Act, 1882"],["Civil Substantive","Sale of Goods Act, 1930"],["Civil Substantive","Indian Partnership Act, 1932"],["Civil Substantive","Negotiable Instruments Act, 1881"],
+["Civil Substantive","Companies Act, 2013"],["Civil Substantive","Consumer Protection Act, 2019"],["Civil Substantive","Arbitration and Conciliation Act, 1996"],
+["Criminal Procedure","Bharatiya Nagarik Suraksha Sanhita, 2023"],["Criminal Procedure","Juvenile Justice (Care and Protection of Children) Act, 2015"],
+["Criminal Substantive","Bharatiya Nyaya Sanhita, 2023"],["Criminal Substantive","Bharatiya Sakshya Adhiniyam, 2023"],["Criminal Substantive","Protection of Children from Sexual Offences Act, 2012"],["Criminal Substantive","Narcotic Drugs and Psychotropic Substances Act, 1985"],["Criminal Substantive","Prevention of Corruption Act, 1988"],
+["Constitutional","Constitution of India"],["Commercial","Insolvency and Bankruptcy Code, 2016"],
+["Commercial","Commercial Courts Act, 2015"],["Other","Information Technology Act, 2000"],["Other","Right to Information Act, 2005"]
+];
+
+// Curated landmark sections for the highest-priority Acts. Not exhaustive — see disclaimer in the Subjects tab.
+const actSections={
+"Code of Civil Procedure, 1908":[
+ ["Section 9","Courts to try all civil suits unless barred","Every civil court has jurisdiction to try all suits of a civil nature, except suits whose cognizance is expressly or impliedly barred by law."],
+ ["Section 10","Stay of suit (res sub judice)","A court must stay a suit if the same matter, between the same parties, is already directly and substantially in issue in a previously instituted suit in a competent court."],
+ ["Section 11","Res judicata","Bars a court from trying any issue that has already been directly and substantially decided between the same parties by a competent court in a former suit."],
+ ["Section 80","Notice before suing the Government","Requires two months' prior written notice to the Government or a public officer before instituting a suit against them, subject to court-permitted exceptions for urgent relief."],
+ ["Section 100","Second appeal","A second appeal to the High Court lies only if the case involves a substantial question of law."],
+ ["Section 151","Inherent powers of the court","Preserves the court's inherent power to make orders necessary for the ends of justice or to prevent abuse of its process, where the Code does not expressly provide for the situation."],
+ ["Order VI Rule 17","Amendment of pleadings","Courts may allow either party to amend their pleadings at any stage in a manner necessary for determining the real questions in controversy, generally not after trial has begun unless due diligence is shown."],
+ ["Order VII Rule 11","Rejection of plaint","A plaint must be rejected where it discloses no cause of action, undervalues relief, is insufficiently stamped, or is barred by law, among other grounds."],
+ ["Order VIII Rule 1","Written statement — time limit","A defendant must file the written statement within 30 days of summons, extendable up to 90 days for reasons recorded (commercial suits follow stricter timelines under the Commercial Courts Act)."],
+ ["Order XXXIX Rules 1 & 2","Temporary injunctions","Sets out when a court may grant a temporary injunction to restrain a party pending disposal of the suit, based on prima facie case, balance of convenience and irreparable injury."]
+],
+"Limitation Act, 1963":[
+ ["Section 3","Bar of limitation","A suit, appeal or application filed after the prescribed period must be dismissed, even if limitation is not raised as a defence — though the court still applies exceptions elsewhere in the Act."],
+ ["Section 5","Extension of time in certain cases","Allows condonation of delay in appeals and specified applications (not ordinary suits) if the applicant shows sufficient cause for not filing within time."],
+ ["Section 12","Exclusion of time in legal proceedings","Excludes time spent obtaining a copy of the judgment/order/decree, and certain other periods, when computing limitation for an appeal or application."],
+ ["Article 54 (Schedule)","Suit for specific performance","Limitation of 3 years from the date fixed for performance, or if no date is fixed, from when the plaintiff has notice of refusal."],
+ ["Article 65 (Schedule)","Suit for possession based on title","Limitation of 12 years from when the defendant's possession becomes adverse to the plaintiff."],
+ ["Article 113 (Schedule)","Residuary article","Where no other article applies, the limitation period is 3 years from when the right to sue accrues."]
+],
+"Indian Contract Act, 1872":[
+ ["Section 10","What agreements are contracts","An agreement is a contract if made by free consent of parties competent to contract, for a lawful consideration and lawful object, and not expressly declared void."],
+ ["Section 11","Who is competent to contract","A person is competent to contract if of the age of majority, of sound mind, and not disqualified from contracting by any law they are subject to."],
+ ["Section 23","Lawful consideration and object","Consideration or object is unlawful if forbidden by law, defeats a law's provisions, is fraudulent, involves injury to person/property, or is immoral or against public policy."],
+ ["Section 56","Agreement to do an impossible act (frustration)","An agreement to do an act impossible in itself is void; a contract also becomes void if, after it is made, the act becomes impossible or unlawful due to an event the promisor could not prevent."],
+ ["Section 73","Compensation for breach","A party suffering breach is entitled to compensation for loss/damage that naturally arose in the usual course of things, or that both parties knew was likely to result from the breach."],
+ ["Section 124","Contract of indemnity","A contract by which one party promises to save the other from loss caused by the promisor's own conduct or that of a third person."],
+ ["Section 126","Contract of guarantee","A contract to perform the promise, or discharge the liability, of a third person in case of their default."]
+],
+"Transfer of Property Act, 1882":[
+ ["Section 5","\"Transfer of property\" defined","An act by which a living person conveys property, in present or future, to one or more other living persons (including a company or association)."],
+ ["Section 54","\"Sale\" defined","A transfer of ownership in exchange for a price paid, promised, or partly paid and partly promised."],
+ ["Section 58","\"Mortgage\" defined","Transfer of an interest in specific immovable property to secure payment of a debt or performance of an obligation, without transferring outright ownership."],
+ ["Section 105","\"Lease\" defined","A transfer of a right to enjoy immovable property for a term, in consideration of a price paid or promised, or of rent."],
+ ["Section 122","\"Gift\" defined","A voluntary transfer of existing movable or immovable property, made without consideration, by a donor and accepted by the donee."]
+],
+"Constitution of India":[
+ ["Article 14","Equality before law","The State shall not deny to any person equality before the law or the equal protection of the laws within India."],
+ ["Article 19","Protection of certain freedoms","Guarantees citizens freedoms such as speech and expression, assembly, association, movement, residence and profession — subject to reasonable restrictions set out in the same Article."],
+ ["Article 21","Protection of life and personal liberty","No person shall be deprived of their life or personal liberty except according to procedure established by law — judicially expanded to require that procedure be fair, just and reasonable."],
+ ["Article 32","Right to constitutional remedies","Guarantees the right to move the Supreme Court directly for enforcement of Fundamental Rights, and empowers it to issue writs."],
+ ["Article 141","Law declared by the Supreme Court","Law declared by the Supreme Court is binding on all courts within the territory of India."],
+ ["Article 226","Power of High Courts to issue writs","Empowers every High Court to issue writs, including for enforcement of Fundamental Rights and for any other purpose, within its territorial jurisdiction."],
+ ["Article 300A","Right to property","No person shall be deprived of their property save by authority of law — a constitutional (though no longer fundamental) right since the 44th Amendment."]
+],
+"Bharatiya Nyaya Sanhita, 2023":[
+ ["Section 101","Culpable homicide amounting to murder","Defines when culpable homicide amounts to murder — intention to cause death, or to cause bodily injury known/likely to cause death — subject to five listed exceptions (e.g. grave and sudden provocation). Corresponds to old IPC Section 300."],
+ ["Section 103","Punishment for murder","Prescribes punishment of death or imprisonment for life, plus fine, for murder as defined in Section 101. Corresponds to old IPC Section 302."]
+],
+"Bharatiya Nagarik Suraksha Sanhita, 2023":[
+ ["Section 173","Information in cognizable cases (FIR)","Casts a duty on police to register an FIR on information disclosing a cognizable offence; permits a time-bound preliminary enquiry in specified cases before registration. Corresponds to old CrPC Section 154."],
+ ["Section 174","Information as to non-cognizable cases","Governs how police handle information about a non-cognizable offence, including referring the informant to a Magistrate. Corresponds to old CrPC Section 155."],
+ ["Section 175(3)","Magistrate-ordered police investigation","Allows a Magistrate to direct police investigation into a cognizable offence, subject to procedural safeguards clarified by courts. Corresponds to old CrPC Section 156(3)."]
+],
+"Bharatiya Sakshya Adhiniyam, 2023":[
+ ["Section 2","Definitions","Sets out definitions used throughout the Act, including \"fact,\" \"evidence,\" and — new compared to the old Evidence Act — express recognition of electronic and digital records."],
+ ["Section 3","Evidence of facts in issue and relevant facts","Evidence may be given only of facts in issue and of facts the Act declares relevant — the gateway provision for what a court may consider."]
+]
+};
+
+// Mandatory question bank, grouped by subject category so a task's quiz matches its subject area.
+const qbank={
+"Civil Procedure":[
+ ["What is the core procedural purpose of the CPC, 1908?","Regulate civil court procedure",["Define criminal offences","Create companies","Regulate elections"]],
+ ["Which Order of the CPC deals with temporary injunctions?","Order XXXIX",["Order VII","Order VIII","Order XXI"]],
+ ["Under the Limitation Act, 1963, what is the general limitation period for a suit on a written contract?","3 years",["1 year","12 years","30 years"]],
+ ["Res judicata under the CPC is dealt with under which section?","Section 11",["Section 9","Section 80","Section 100"]]
+],
+"Civil Substantive":[
+ ["Which Act primarily governs contracts in India?","Indian Contract Act, 1872",["Transfer of Property Act, 1882","Specific Relief Act, 1963","Sale of Goods Act, 1930"]],
+ ["Which statute primarily governs the transfer of immovable property?","Transfer of Property Act, 1882",["Indian Contract Act, 1872","Companies Act, 2013","Registration Act, 1908"]],
+ ["Specific performance of a contract is primarily governed by which Act?","Specific Relief Act, 1963",["Indian Contract Act, 1872","CPC, 1908","Arbitration and Conciliation Act, 1996"]],
+ ["Which Act consolidates the law relating to arbitration in India?","Arbitration and Conciliation Act, 1996",["Commercial Courts Act, 2015","Insolvency and Bankruptcy Code, 2016","Companies Act, 2013"]]
+],
+"Criminal Procedure":[
+ ["Which code primarily governs criminal procedure in India from 1 July 2024?","Bharatiya Nagarik Suraksha Sanhita, 2023",["Bharatiya Nyaya Sanhita, 2023","Bharatiya Sakshya Adhiniyam, 2023","CPC, 1908"]],
+ ["Under BNSS, which section governs FIR registration for a cognizable offence?","Section 173",["Section 174","Section 175","Section 103"]],
+ ["The Juvenile Justice Act, 2015 primarily concerns procedure for which category of persons?","Children in conflict with law or in need of care",["Corporate offenders","Public servants accused of corruption","Insolvent debtors"]]
+],
+"Criminal Substantive":[
+ ["Which code replaced the IPC as India's principal substantive criminal code from 1 July 2024?","Bharatiya Nyaya Sanhita, 2023",["Bharatiya Nagarik Suraksha Sanhita, 2023","Bharatiya Sakshya Adhiniyam, 2023","Code of Criminal Procedure, 1973"]],
+ ["Under the BNS, which section defines murder's punishment (old IPC S.302)?","Section 103",["Section 101","Section 174","Section 3"]],
+ ["The POCSO Act, 2012 primarily addresses offences of what nature?","Sexual offences against children",["Corruption by public servants","Drug trafficking","Corporate fraud"]],
+ ["The NDPS Act, 1985 primarily regulates what?","Narcotic drugs and psychotropic substances",["Juvenile justice","Money laundering","Cyber offences"]]
+],
+"Constitutional":[
+ ["Fundamental Rights are contained in which Part of the Constitution of India?","Part III",["Part IV","Part V","Part XX"]],
+ ["Article 21 of the Constitution of India guarantees protection of what?","Life and personal liberty",["Right to property","Right to vote","Right to education under Art. 21 itself"]]
+],
+"Commercial":[
+ ["The Insolvency and Bankruptcy Code, 2016 primarily provides a framework for what?","Insolvency resolution of corporate and individual debtors",["Company incorporation","Consumer disputes","Arbitration"]],
+ ["The Commercial Courts Act, 2015 primarily deals with what?","Adjudication of commercial disputes above a specified value",["Criminal trials","Family disputes","Tax appeals"]]
+],
+"Other":[
+ ["The Information Technology Act, 2000 primarily governs what?","Electronic records, digital signatures and cyber offences",["Land records","Company audits","Criminal procedure"]],
+ ["The Right to Information Act, 2005 primarily enables citizens to do what?","Seek information from public authorities",["File civil suits","Register companies","Appeal criminal convictions"]]
+]
+};
+function questionsFor(cat){
+ let pool=qbank[cat];
+ if(!pool||!pool.length){pool=Object.values(qbank).flat();}
+ let shuffled=[...pool].sort(()=>Math.random()-.5);
+ return shuffled.slice(0,Math.min(3,shuffled.length));
+}
+
+const stageTemplates={
+ "Pre-filing":["Verify facts with client","Draft plaint / petition","Calculate court fee","Prepare vakalatnama","Collect supporting documents"],
+ "Filing":["File plaint / petition","Pay court fee","Obtain filing receipt / diary number","Prepare summons for service"],
+ "Written Statement / Reply":["Draft written statement / reply","Verify affidavit","File within limitation"],
+ "Evidence":["Prepare list of witnesses","Draft examination-in-chief","Compile documents for exhibits"],
+ "Arguments":["Prepare written arguments","Compile case-law citations"],
+ "Judgment/Order":["Apply for certified copy","Review judgment for appeal grounds"],
+ "Execution":["Draft execution petition","Track execution status"]
+};
+
+// ---- State ----
+let state=JSON.parse(localStorage.getItem("lexfocus")||"null")||{
+ account:null, session:false,
+ subjects:seedSubjects.map((x,i)=>({id:i,name:x[1],cat:x[0]})),
+ tasks:[], cases:[], timeLogs:[], chamberLogs:[],
+ streak:0,
+ settings:{aiRestrict:true,reminders:true}
+};
+if(!state.cases)state.cases=[];if(!state.timeLogs)state.timeLogs=[];if(!state.chamberLogs)state.chamberLogs=[];
+let focusTimer=null, focusEnd=0, focusBlocking=true, activeTask=null, activeQuiz=[], quizIndex=0, activeCase=null;
+
+function save(){localStorage.setItem("lexfocus",JSON.stringify(state));}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function uid(){return Date.now()+Math.floor(Math.random()*1000)}
+
+// ---- Auth ----
+function createAccount(){
+ let n=$("su_name").value.trim(),e=$("su_email").value.trim(),p=$("su_password").value;
+ if(!n||!e||p.length<6){toast("Enter a name, email and a 6+ character password.");return}
+ state.account={name:n,email:e,password:p};state.session=true;save();boot();
+}
+function login(){
+ let e=$("li_email").value.trim(),p=$("li_password").value;
+ if(!state.account||e.toLowerCase()!==state.account.email.toLowerCase()||p!==state.account.password){toast("Email or password doesn't match.");return}
+ state.session=true;save();boot();
+}
+function logout(){state.session=false;save();location.reload();}
+function boot(){
+ if(!state.account||!state.session)return;
+ $("signup").classList.add("hidden");$("login").classList.add("hidden");$("app").classList.remove("hidden");
+ $("userName").textContent=state.account.name;
+ renderAll();scheduleReminders();checkOverdueOnLoad();
+}
+
+// ---- Render ----
+function renderAll(){
+ renderSubjects();renderCases();renderTasks();renderDashboard();renderTime();renderChamber();
+ $("aiRestrict").checked=state.settings.aiRestrict;$("reminders").checked=state.settings.reminders;
+}
+function renderSubjects(){
+ let html=state.subjects.map(s=>{
+   let hasSections=actSections[s.name]&&actSections[s.name].length;
+   return `<div class="task" ${hasSections?`style="cursor:pointer" onclick="showAct(${s.id})"`:""}><div><b>${esc(s.name)}</b><div class="small muted">${esc(s.cat)}</div></div>${hasSections?`<span class="tag done">Sections</span>`:""}</div>`;
+ }).join("");
+ $("subjectsList").innerHTML=html;
+ let opts=state.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+ $("taskSubject").innerHTML=opts;
+}
+function showAct(id){
+ let s=state.subjects.find(x=>x.id==id);
+ let secs=actSections[s.name]||[];
+ $("actTitle").textContent=s.name;
+ $("actBody").innerHTML=`<p class="small muted">Curated landmark sections — not the full Act. Cross-check current text against a maintained legal database.</p>`+
+   secs.map(sec=>`<div class="sectionCard"><b>${esc(sec[0])}</b> — ${esc(sec[1])}<div class="small muted" style="margin-top:6px">${esc(sec[2])}</div></div>`).join("");
+ $("actModal").classList.remove("hidden");
+}
+function closeAct(){$("actModal").classList.add("hidden")}
+
+function caseOptionsHtml(sel){
+ return `<option value="">— General —</option>`+state.cases.map(c=>`<option value="${c.id}" ${sel==c.id?"selected":""}>${esc(c.title)}</option>`).join("");
+}
+function renderCases(){
+ let html=state.cases.length?[...state.cases].sort((a,b)=>new Date(a.nextHearing||0)-new Date(b.nextHearing||0)).map(c=>{
+   let cd=c.nextHearing?countdown(c.nextHearing):null;
+   return `<div class="task" style="cursor:pointer" onclick="openCase(${c.id})"><div><b>${esc(c.title)}</b><div class="small muted">${esc(c.court||"Court not set")} · ${esc(c.stage)}</div>${c.nextHearing?`<span class="tag ${cd.cls}">${cd.label} hearing</span>`:`<span class="tag">No hearing set</span>`}</div></div>`;
+ }).join(""):"<p class='muted'>No cases yet — add one alongside your tasks.</p>";
+ $("caseList").innerHTML=html;
+ $("taskCase").innerHTML=caseOptionsHtml();
+ $("t_case").innerHTML=caseOptionsHtml();
+}
+function addCase(){
+ let title=$("c_title").value.trim();
+ if(!title){toast("Add a case title.");return}
+ state.cases.push({id:uid(),title,parties:$("c_parties").value.trim(),court:$("c_court").value.trim(),number:$("c_number").value.trim(),stage:$("c_stage").value,nextHearing:$("c_hearing").value,notes:$("c_notes").value.trim(),checklist:[]});
+ $("c_title").value="";$("c_parties").value="";$("c_court").value="";$("c_number").value="";$("c_hearing").value="";$("c_notes").value="";
+ save();renderAll();toast("Case added.");
+}
+function openCase(id){
+ activeCase=state.cases.find(c=>c.id===id);
+ $("caseModalTitle").textContent=activeCase.title;
+ renderCaseBody();
+ $("caseModal").classList.remove("hidden");
+}
+function renderCaseBody(){
+ let c=activeCase;
+ let checklistHtml=(c.checklist||[]).map(it=>`<label><input type="checkbox" ${it.done?"checked":""} onchange="toggleChecklistItem(${it.id})"> <span style="${it.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(it.text)}</span></label>`).join("")||"<p class='muted small'>No checklist items yet.</p>";
+ $("caseBody").innerHTML=`
+  <p class="small muted">${esc(c.parties||"Parties not set")} · ${esc(c.court||"Court not set")}${c.number?" · "+esc(c.number):""}</p>
+  <div class="field"><label>Stage</label><select onchange="updateCaseStage(this.value)">${Object.keys(stageTemplates).map(s=>`<option ${s===c.stage?"selected":""}>${s}</option>`).join("")}</select></div>
+  <div class="field"><label>Next hearing</label><input type="datetime-local" value="${c.nextHearing||""}" onchange="updateCaseHearing(this.value)"></div>
+  <h3>Document checklist</h3>
+  <div class="checklist">${checklistHtml}</div>
+  <div class="row"><button class="secondary small" onclick="loadStageTemplate()">Load template for "${esc(c.stage)}"</button></div>
+  <div class="field" style="margin-top:10px"><input id="ck_new" placeholder="Add a checklist item"></div>
+  <button class="secondary small" onclick="addChecklistItem()">Add item</button>
+  <h3 style="margin-top:18px">Time logged on this case</h3>
+  <div class="small muted">${caseTimeSummary(c.id)}</div>
+  <button class="danger small" style="margin-top:16px" onclick="deleteCase()">Delete case</button>
+ `;
+}
+function updateCaseStage(v){activeCase.stage=v;save();renderAll();}
+function updateCaseHearing(v){activeCase.nextHearing=v;save();renderAll();}
+function loadStageTemplate(){
+ let tmpl=stageTemplates[activeCase.stage]||[];
+ activeCase.checklist=activeCase.checklist||[];
+ tmpl.forEach(t=>{if(!activeCase.checklist.some(it=>it.text===t))activeCase.checklist.push({id:uid(),text:t,done:false})});
+ save();renderCaseBody();renderAll();toast("Checklist template loaded.");
+}
+function addChecklistItem(){
+ let v=$("ck_new").value.trim();if(!v)return;
+ activeCase.checklist=activeCase.checklist||[];
+ activeCase.checklist.push({id:uid(),text:v,done:false});
+ save();renderCaseBody();renderAll();
+}
+function toggleChecklistItem(id){
+ let it=activeCase.checklist.find(x=>x.id===id);it.done=!it.done;save();renderCaseBody();
+}
+function deleteCase(){
+ if(!confirm("Delete this case? Its time logs will remain but lose the case link."))return;
+ state.cases=state.cases.filter(c=>c.id!==activeCase.id);
+ save();closeCase();renderAll();toast("Case deleted.");
+}
+function closeCase(){$("caseModal").classList.add("hidden");activeCase=null;}
+function caseTimeSummary(caseId){
+ let mins=state.timeLogs.filter(l=>l.caseId==caseId).reduce((a,l)=>a+l.minutes,0);
+ if(!mins)return "No time logged yet.";
+ return `${Math.floor(mins/60)}h ${mins%60}m logged.`;
+}
+
+// ---- Tasks ----
+function countdown(dateStr){
+ let ms=new Date(dateStr).getTime()-Date.now();
+ if(ms<0)return{label:"Overdue",cls:"overdue"};
+ let days=Math.floor(ms/86400000);
+ if(days===0)return{label:"Today",cls:"warn"};
+ if(days===1)return{label:"Tomorrow",cls:"warn"};
+ return{label:`in ${days}d`,cls:""};
+}
+function taskStatusTag(t){
+ if(t.done)return `<span class="tag done">Completed</span>`;
+ if(new Date(t.due).getTime()<Date.now())return `<span class="tag overdue">Overdue · Locked</span>`;
+ return `<span class="tag locked">Locked</span>`;
+}
+function renderTasks(){
+ let html=state.tasks.length?[...state.tasks].sort((a,b)=>new Date(a.due)-new Date(b.due)).map(t=>{
+   let sub=state.subjects.find(s=>s.id==t.subjectId);
+   let c=state.cases.find(x=>x.id==t.caseId);
+   return `<div class="task"><div><b>${esc(t.title)}</b><div class="small muted">${sub?esc(sub.name):"General"}${c?" · "+esc(c.title):""} · ${new Date(t.due).toLocaleString()}${t.repeat&&t.repeat!=="none"?" · repeats "+t.repeat:""}</div>${taskStatusTag(t)}</div><div>${t.done?"✓":`<button onclick="openQuiz(${t.id})">Answer questions</button>`}</div></div>`;
+ }).join(""):"<p class='muted'>No tasks yet.</p>";
+ $("taskList").innerHTML=html;
+}
+function renderDashboard(){
+ let open=state.tasks.filter(t=>!t.done),today=new Date().toDateString();
+ $("openCount").textContent=open.length;
+ $("dueCount").textContent=open.filter(t=>new Date(t.due).toDateString()===today).length;
+ $("streak").textContent=state.streak;
+
+ let upcomingItems=[
+   ...open.map(t=>({label:t.title,when:t.due,type:"Task"})),
+   ...state.cases.filter(c=>c.nextHearing).map(c=>({label:c.title,when:c.nextHearing,type:"Hearing"}))
+ ].sort((a,b)=>new Date(a.when)-new Date(b.when)).slice(0,8);
+ $("upcoming").innerHTML=upcomingItems.length?upcomingItems.map(i=>{let cd=countdown(i.when);return `<div class="task"><div><b>${esc(i.label)}</b><div class="small muted">${esc(i.type)} · ${new Date(i.when).toLocaleString()}</div></div><span class="tag ${cd.cls}">${cd.label}</span></div>`}).join(""):"<p class='muted'>Nothing scheduled yet.</p>";
+
+ let todayMins=state.timeLogs.filter(l=>l.date===new Date().toISOString().slice(0,10)).reduce((a,l)=>a+l.minutes,0);
+ $("timeTodayStat").textContent=`${Math.floor(todayMins/60)}h ${todayMins%60}m`;
+ let todayLog=state.chamberLogs.find(l=>l.date===new Date().toISOString().slice(0,10));
+ $("chamberTodayStat").textContent=todayLog?(todayLog.timeOut?"Logged":"In chamber"):"Not logged";
+}
+function addSubject(){let n=$("newSubject").value.trim();if(!n)return;state.subjects.push({id:uid(),name:n,cat:$("newCategory").value});$("newSubject").value="";save();renderAll();toast("Subject added.")}
+function addTask(){
+ let title=$("taskTitle").value.trim(),due=$("taskDue").value;
+ if(!title||!due){toast("Add a task and due date.");return}
+ state.tasks.push({id:uid(),title,due,subjectId:+$("taskSubject").value,caseId:$("taskCase").value||null,reminder:+$("taskReminder").value||0,repeat:$("taskRepeat").value,done:false});
+ $("taskTitle").value="";save();renderAll();scheduleReminders();toast("Task added.");
+}
+function nextDue(due,repeat){
+ let d=new Date(due);
+ if(repeat==="daily")d.setDate(d.getDate()+1);
+ else if(repeat==="weekly")d.setDate(d.getDate()+7);
+ return d.toISOString().slice(0,16);
+}
+
+// ---- Mandatory question series (locks the task until passed) ----
+function openQuiz(id){
+ activeTask=state.tasks.find(t=>t.id===id);
+ let sub=state.subjects.find(s=>s.id==activeTask.subjectId);
+ activeQuiz=questionsFor(sub?sub.cat:null);
+ quizIndex=0;
+ $("quizTitle").textContent=`Required questions — ${activeTask.title}`;
+ $("quizModal").classList.remove("hidden");
+ renderQuiz();
+}
+function renderQuiz(){
+ let q=activeQuiz[quizIndex];
+ let opts=[q[1],...q[2]].sort(()=>Math.random()-.5);
+ $("quizBody").innerHTML=`<p class="small muted">Question ${quizIndex+1} of ${activeQuiz.length} — locked until answered correctly</p><p class="quiz-q">${esc(q[0])}</p>`
+   +opts.map(o=>`<button class="option" onclick="answer(this,'${esc(o).replace(/'/g,"\\'")}',${quizIndex})">${esc(o)}</button>`).join("");
+}
+function answer(btn,chosen,idx){
+ let q=activeQuiz[idx];
+ if(chosen!==q[1]){btn.classList.add("wrong");toast("Incorrect. Try again — the task stays locked.");return}
+ btn.classList.add("correct");
+ quizIndex++;
+ if(quizIndex>=activeQuiz.length){
+   activeTask.done=true;state.streak++;
+   if(activeTask.repeat&&activeTask.repeat!=="none"){
+     state.tasks.push({id:uid(),title:activeTask.title,due:nextDue(activeTask.due,activeTask.repeat),subjectId:activeTask.subjectId,caseId:activeTask.caseId,reminder:activeTask.reminder,repeat:activeTask.repeat,done:false});
+   }
+   save();setTimeout(()=>{closeQuiz();renderAll();toast("All required questions answered. Task completed.");},450);
+ }else setTimeout(renderQuiz,450);
+}
+function closeQuiz(){$("quizModal").classList.add("hidden");activeTask=null;activeQuiz=[]}
+
+// ---- Time tracking & chamber log ----
+function renderTime(){
+ let today=new Date().toISOString().slice(0,10);
+ if(!$("t_date").value)$("t_date").value=today;
+ let weekAgo=Date.now()-6*86400000;
+ let weekMins=state.timeLogs.filter(l=>new Date(l.date).getTime()>=weekAgo).reduce((a,l)=>a+l.minutes,0);
+ $("weekTotal").textContent=`${Math.floor(weekMins/60)}h ${weekMins%60}m`;
+ let html=[...state.timeLogs].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,20).map(l=>{
+   let c=state.cases.find(x=>x.id==l.caseId);
+   return `<div class="listrow"><div><b>${esc(l.desc||"Time entry")}</b><div class="small muted">${c?esc(c.title)+" · ":""}${l.date} · ${l.minutes}m${l.billable?" · billable":""}</div></div><button class="ghost small" onclick="deleteTimeLog(${l.id})">Remove</button></div>`;
+ }).join("")||"<p class='muted'>No time logged yet.</p>";
+ $("timeList").innerHTML=html;
+}
+function addTimeLog(){
+ let mins=+$("t_minutes").value;
+ if(!mins||mins<=0){toast("Enter minutes worked.");return}
+ state.timeLogs.push({id:uid(),caseId:$("t_case").value||null,desc:$("t_desc").value.trim(),minutes:mins,date:$("t_date").value||new Date().toISOString().slice(0,10),billable:$("t_billable").checked});
+ $("t_desc").value="";save();renderAll();toast("Time logged.");
+}
+function deleteTimeLog(id){state.timeLogs=state.timeLogs.filter(l=>l.id!==id);save();renderAll();}
+function renderChamber(){
+ if(!$("ch_date").value)$("ch_date").value=new Date().toISOString().slice(0,10);
+ let html=[...state.chamberLogs].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,20).map(l=>{
+   let hrs=chamberHours(l);
+   return `<div class="listrow"><div><b>${l.date}</b><div class="small muted">${l.timeIn||"—"} – ${l.timeOut||"—"}${hrs?" · "+hrs:""}${l.notes?" · "+esc(l.notes):""}</div></div><button class="ghost small" onclick="deleteChamberLog(${l.id})">Remove</button></div>`;
+ }).join("")||"<p class='muted'>No chamber days logged yet.</p>";
+ $("chamberList").innerHTML=html;
+}
+function chamberHours(l){
+ if(!l.timeIn||!l.timeOut)return"";
+ let [ih,im]=l.timeIn.split(":").map(Number),[oh,om]=l.timeOut.split(":").map(Number);
+ let mins=(oh*60+om)-(ih*60+im);if(mins<0)return"";
+ return `${Math.floor(mins/60)}h ${mins%60}m`;
+}
+function addChamberLog(){
+ let date=$("ch_date").value;if(!date){toast("Pick a date.");return}
+ state.chamberLogs.push({id:uid(),date,timeIn:$("ch_in").value,timeOut:$("ch_out").value,notes:$("ch_notes").value.trim()});
+ $("ch_notes").value="";save();renderAll();toast("Chamber day logged.");
+}
+function deleteChamberLog(id){state.chamberLogs=state.chamberLogs.filter(l=>l.id!==id);save();renderAll();}
+
+// ---- Navigation / misc ----
+function showTab(id,btn){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3500)}
+function requestNotifications(){if(!("Notification"in window)){toast("This browser does not support notifications.");return}Notification.requestPermission().then(p=>toast(p==="granted"?"Reminders enabled.":"Notification permission not granted."))}
+function scheduleReminders(){
+ if(window.__lexReminderLoop)return;window.__lexReminderLoop=true;
+ setInterval(()=>{
+   if(!state.settings.reminders)return;
+   let now=Date.now();
+   state.tasks.filter(t=>!t.done&&t.reminder>=0).forEach(t=>{
+     let due=new Date(t.due).getTime(),key="rem-"+t.id;
+     if(now>=due-t.reminder*60000&&now<due-t.reminder*60000+60000&&!sessionStorage.getItem(key)){
+       sessionStorage.setItem(key,"1");
+       toast("Reminder: "+t.title);
+       if("Notification"in window&&Notification.permission==="granted")new Notification("LexFocus reminder",{body:t.title});
+     }
+   });
+ },60000);
+}
+function checkOverdueOnLoad(){
+ if(!state.settings.reminders)return;
+ let n=state.tasks.filter(t=>!t.done&&new Date(t.due).getTime()<Date.now()).length;
+ if(n>0)toast(`You have ${n} unfinished task${n>1?"s":""} past due — locked until the required questions are answered.`);
+}
+
+// ---- Focus mode ----
+function toggleFocus(){if(focusTimer){endFocus();return}
+ focusBlocking=state.settings.aiRestrict;
+ focusEnd=Date.now()+25*60000;
+ if(focusBlocking){
+   $("focusTitle").textContent="AI Restricted";
+   $("focusDesc").textContent="Your schedule and required questions remain available. AI features are treated as hidden/off-limits until this session ends — a concept only, not a real security boundary.";
+   $("focusOverlay").classList.remove("hidden");
+ }else{
+   $("focusFloat").classList.remove("hidden");
+ }
+ focusTimer=setInterval(updateTimer,1000);updateTimer();
+}
+function updateTimer(){
+ let ms=Math.max(0,focusEnd-Date.now());
+ let sec=Math.floor(ms/1000),m=Math.floor(sec/60),s=sec%60;
+ let txt=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ $("timer").textContent=txt;$("timerFloat").textContent=txt;
+ $("focusBar").style.width=(100-ms/(25*60000)*100)+"%";
+ $("focusStatus").textContent=focusBlocking?"Focus session active — AI restricted.":"Focus session active.";
+ if(ms<=0)endFocus();
+}
+function endFocus(){
+ if(focusTimer)clearInterval(focusTimer);focusTimer=null;
+ $("focusOverlay").classList.add("hidden");$("focusFloat").classList.add("hidden");
+ $("focusBar").style.width="0%";$("focusStatus").textContent="Focus session ended.";
+}
+document.addEventListener("change",e=>{
+ if(e.target.id==="aiRestrict"){state.settings.aiRestrict=e.target.checked;save()}
+ if(e.target.id==="reminders"){state.settings.reminders=e.target.checked;save()}
+});
+function resetData(){if(confirm("Reset all local prototype data, including your account?")){localStorage.removeItem("lexfocus");location.reload()}}
+
+// ---- Boot ----
+(function init(){
+ if(state.account&&state.session){boot();}
+ else if(state.account){$("signup").classList.add("hidden");$("login").classList.remove("hidden");$("loginWho").textContent=`Signed out. Log in as ${state.account.email}.`;}
+ else{$("signup").classList.remove("hidden");}
+})();
+
+// ---- PWA install & offline shell ----
+let deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",(e)=>{
+ e.preventDefault();deferredInstallPrompt=e;
+ if(!localStorage.getItem("lexfocus_install_dismissed")){$("installBanner").classList.remove("hidden");$("installBtn").classList.remove("hidden");}
+});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;$("installBanner").classList.add("hidden");$("installBtn").classList.add("hidden");toast("LexFocus installed.");});
+function installApp(){
+ if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(()=>{deferredInstallPrompt=null;$("installBanner").classList.add("hidden");});}
+ else{toast("To install: use your browser's \"Add to Home Screen\" / \"Install app\" option (Safari: Share → Add to Home Screen).");}
+}
+function dismissInstallBanner(){$("installBanner").classList.add("hidden");localStorage.setItem("lexfocus_install_dismissed","1");}
+(function iosInstallHint(){
+ let isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ let isStandalone=window.navigator.standalone===true || window.matchMedia("(display-mode: standalone)").matches;
+ if(isIOS&&!isStandalone&&!localStorage.getItem("lexfocus_install_dismissed")){
+   $("installBannerText").textContent="Install LexFocus: tap Share, then \"Add to Home Screen.\"";
+   $("installBannerBtn").classList.add("hidden");$("installBanner").classList.remove("hidden");
+ }
+})();
+if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("service-worker.js").catch(()=>{});});}
+</script>
+</body>
+</html>
